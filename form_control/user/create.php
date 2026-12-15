@@ -23,9 +23,9 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
     $hash = password_hash($password, PASSWORD_DEFAULT);
 
     $host = "192.168.100.88";
-    $dbname = "tester_blog1";
-    $username_db = "tester";
-    $password_db = "tester";
+    $dbname = "s2023OndrejDolezal_blog1";
+    $username_db = "s2023OndrejDolezal";
+    $password_db = "Student123";
 
     try {
         $dsn = "mysql:host=$host;dbname=$dbname";

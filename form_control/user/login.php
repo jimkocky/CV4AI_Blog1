@@ -1,9 +1,9 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $host = "192.168.100.88";
-    $dbname = "tester_blog1";
-    $username_db = "tester";
-    $password_db = "tester";
+    $dbname = "s2023OndrejDolezal_blog1";
+    $username_db = "s2023OndrejDolezal";
+    $password_db = "Student123";
 
     if (empty($_POST["username"])) {
         echo "Vyplň uživatelské jméno!";
