@@ -1,59 +1,36 @@
 <?php
-session_start();
-$host = "192.168.100.88";
-$dbname = "s2023OndrejDolezal_blog1";
-$username = "s2023OndrejDolezal";
-$password = "Student123";
-$prispevky = null;
-try {
-    $dsn = "mysql:host=$host;dbname=$dbname";
+require_once __DIR__ . "/config/db.php";
 
-    $pdo = new PDO($dsn, $username, $password);
+$statement = $pdo->query("SELECT * FROM posts");
+$prispevky = $statement->fetchAll();
 
-    //Nastavuje vyhazování vyjímek při chybě
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    //Výchozí formát dat bude asociativní pole
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-
-    // Příprava SQL dotazu s otazníky jako zástupnámi znaky
-    $sql = "SELECT * FROM posts";
-    $statement = $pdo->query($sql);
-
-    $prispevky = $statement->fetchAll();
-
-} catch (PDOException $e) {
-    die("Chyba připojení " . $e->getMessage());
-}
-?>
-<?php
-require_once("layout/header.php");
-require_once("layout/navigation.php");
+require_once "layout/header.php";
+require_once "layout/navigation.php";
 ?>
     <div class="container mt-3">
         <?php
-        if(isset($_SESSION["username"])) {
-            echo ('<a href="create_post.php" class="btn btn-primary mt-2 mb-2">Přidat příspěvek</a>');
+        if (isset($_SESSION["username"])) {
+            echo('<a href="create_post.php" class="btn btn-primary mt-2 mb-2">Přidat příspěvek</a>');
         }
         ?>
         <?php
         foreach ($prispevky as $prispevek) {
-            echo ('
+            echo('
             <div class="post">
-            <div class="card" style="width: 100%">
-                <div class="card-body">
-                    <h5 class="card-title">'.$prispevek['title'].'</h5>
-                    <p class="card-text">'.$prispevek["content"].'</p>
-                     <a href="edit.php?id='.$prispevek["id"].'" class="btn btn-warning">Editovat</a>
-                     <a href="delete.php?id='.$prispevek["id"].'" class="btn btn-danger">Smazat</a>
+                <div class="card" style="width: 100%">
+                    <div class="card-body">
+                        <h5 class="card-title">' . $prispevek["title"] . '</h5>
+                        <p class="card-text">' . $prispevek["content"] . '</p>
+                        <a href="show_post.php?id=' . $prispevek["id"] . '" class="btn btn-outline-primary">Číst</a>
+                        <a href="edit_post.php?id=' . $prispevek["id"] . '" class="btn btn-warning">Editovat</a>
+                        <a href="form_control/post/delete.php?id=' . $prispevek["id"] . '" class="btn btn-danger">Smazat</a>
+                    </div>
                 </div>
+                <br>
             </div>
-            <br>
-        </div>
             ');
         }
         ?>
-
     </div>
-
 <?php
-require_once("layout/footer.php");
+require_once "layout/footer.php";
