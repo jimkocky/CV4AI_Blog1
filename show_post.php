@@ -1,34 +1,26 @@
 <?php
-$host = "192.168.100.88";
-$dbname = "s2023OndrejDolezal_blog1";
-$username = "s2023OndrejDolezal";
-$password = "Student123";
+require_once __DIR__ . "/config/db.php";
 
-if($_SERVER["REQUEST_METHOD"] == "GET"){
-    if(isset($_GET["id"]) && is_numeric($_GET["id"])){
-        $id = $_GET["id"];
-
-        try {
-            $dsn = "mysql:host=$host;dbname=$dbname";
-            $pdo = new PDO($dsn, $username, $password);
-            //Nastavuje vyhazování vyjímek při chybě
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            //Výchozí formát dat bude asociativní pole
-            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            // Příprava SQL dotazu s otazníky jako zástupnámi znaky
-            $sql = "SELECT * FROM posts WHERE id = ?";
-            $statement = $pdo->prepare($sql);
-
-            $statement->execute([$id]);
-            $row = $statement->fetch();
-            echo ('
-                <h1>' . $row["title"] . '</h1>
-                <p>' .$row["content"] .'</p>
-            ');
-
-        } catch (PDOException $e) {
-            die("Chyba připojení " . $e->getMessage());
-        }
-    }
+if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
+    die("Chybí ID příspěvku.");
 }
+$statement = $pdo->prepare("SELECT * FROM posts WHERE id = ?");
+$statement->execute([$_GET["id"]]);
+$row = $statement->fetch();
+if (!$row) {
+    die("Příspěvek neexistuje.");
+}
+
+require_once "layout/header.php";
+require_once "layout/navigation.php";
 ?>
+<div class="container mt-3">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title"><?= $row["title"] ?></h1>
+            <p class="card-text"><?= $row["content"] ?></p>
+            <a href="/index.php" class="btn btn-secondary">Zpět na příspěvky</a>
+        </div>
+    </div>
+</div>
+<?php require_once "layout/footer.php"; ?>
