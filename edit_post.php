@@ -1,56 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-</head>
-<body>
+<?php
+require_once __DIR__ . "/config/db.php";
+
+// 1) Načtení příspěvku z databáze – MUSÍ být před HTML
+if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
+    die("Chybí ID příspěvku.");
+}
+$statement = $pdo->prepare("SELECT * FROM posts WHERE id = ?");
+$statement->execute([$_GET["id"]]);
+$row = $statement->fetch();
+if (!$row) {
+    die("Příspěvek neexistuje.");
+}
+
+// 2) Vykreslení stránky
+require_once "layout/header.php";
+require_once "layout/navigation.php";
+?>
+<div class="container mt-3">
+    <h1>Upravit příspěvek</h1>
     <form method="POST" action="form_control/post/edit.php">
-        <?php
-        $host = "192.168.100.88";
-        $dbname = "s2023OndrejDolezal_blog1";
-        $username = "s2023OndrejDolezal";
-        $password = "Student123";
-
-        if($_SERVER["REQUEST_METHOD"] == "GET"){
-            if(isset($_GET["id"]) && is_numeric($_GET["id"])){
-                $id = $_GET["id"];
-
-                try {
-                    $dsn = "mysql:host=$host;dbname=$dbname";
-                    $pdo = new PDO($dsn, $username, $password);
-                    //Nastavuje vyhazování vyjímek při chybě
-                    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-                    //Výchozí formát dat bude asociativní pole
-                    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-                    // Příprava SQL dotazu s otazníky jako zástupnámi znaky
-                    $sql = "SELECT * FROM posts WHERE id = ?";
-                    $statement = $pdo->prepare($sql);
-
-                    $statement->execute([$id]);
-                    $row = $statement->fetch();
-                    echo ('
-        <input type="hidden" name="id" value="'.$row["id"].'">
-        <input type="text" name="title" value="'.$row["title"].'">
-        <br>
-        <textarea name="content">' .$row["content"] .'</textarea>
-        <br>
-            ');
-
-                } catch (PDOException $e) {
-                    die("Chyba připojení " . $e->getMessage());
-                }
-            }
-        }
-        ?>
-
-
-
-
-        <input type="submit">
+        <input type="hidden" name="id" value="<?= $row["id"] ?>">
+        <div class="mb-3">
+            <label for="title" class="form-label">Nadpis</label>
+            <input type="text" class="form-control" id="title" name="title"
+                   value="<?= $row["title"] ?>" required minlength="5">
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Obsah</label>
+            <textarea class="form-control" id="content" name="content" rows="8" required><?= $row["content"] ?></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Uložit změny</button>
+        <a href="/index.php" class="btn btn-secondary">Zpět</a>
     </form>
-</body>
-</html>
+</div>
+<?php require_once "layout/footer.php"; ?>
