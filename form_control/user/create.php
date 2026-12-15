@@ -14,7 +14,6 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         die();
     }
 
-
     if($password !== $password_again){
         echo "Hesla se neshodují!";
         die();
